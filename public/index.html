@@ -8,84 +8,257 @@
   <title>Falafel Abou Hanna - Official Restaurant website</title>
   <meta name="description" content="Falafel Abou Hanna in Montreal – authentic Mediterranean falafels. See our menu, hours, and reviews.">
   <link rel="stylesheet" href="style.css">
+  <script src="/visit.js" defer></script>
   <script src="/script.js" defer></script>
 </head>
 <body>
+  <div class="language-picker" dir="ltr">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+    <select id="language" aria-label="Language">
+      <option value="en" lang="en">English</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="ar" lang="ar">العربية</option>
+    </select>
+  </div>
   <div class="title" id="title">
     <h1 class="falafel">Falafel</h1>
     <h1 class="abou-hanna"><span>ABOU HANNA</span></h1>
-    <hr class="divider">
+    <div class="divider">
+      <span class="greeting">
+        <span lang="en">Welcome</span>
+        <span lang="fr">Bienvenue</span>
+        <span lang="ar" dir="rtl">أهلاً وسهلاً</span>
+      </span>
+    </div>
     <div class="nav">
-      <div class="menu" id="menuButton">Menu</div>
-      <div class="details" id="detailsBtn">Details</div>
+      <button type="button" class="menu" id="menuButton" aria-controls="menuPage">Menu <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <a class="uber-link" aria-label="Order on Uber Eats" href="https://www.ubereats.com/ca/store/falafel-abou-hanna/AdguZuZBTcaktkpiyaH6tQ?diningMode=DELIVERY&amp;sc=SEARCH_SUGGESTION" target="_blank" rel="noopener noreferrer">Uber <span>Eats</span> <small aria-hidden="true">&#8599;</small></a>
     </div>
   </div>
 
+  <!-- Opening hours and reviews follow the main navigation -->
+  <div class="landing-info" id="landingInfo">
+    <div class="landing-content">
+    <section class="food-gallery" aria-label="Food photos" id="foodGallery">
+      <div class="food-gallery-track" id="foodTrack" tabindex="0" aria-label="Scroll through food photos. Press Space to pause or resume movement."></div>
+    </section>
+    <section class="opening-card" id="openingCard" aria-label="Restaurant opening hours">
+      <div class="opening-status">
+        <span class="opening-dot" id="openingDot" aria-hidden="true"></span>
+        <span class="opening-label">Right now: <strong id="openingStatus" aria-live="polite">Checking hours…</strong></span>
+        <span class="opening-note" id="openingNote"></span>
+      </div>
+      <details class="opening-details" id="openingDetails">
+        <summary>
+          <span class="show-hours">Show all hours</span>
+          <span class="hide-hours">Hide hours</span>
+          <span class="hours-chevron" aria-hidden="true"></span>
+        </summary>
+        <dl class="opening-schedule">
+          <div data-day="Mon" data-open="660" data-close="1140"><dt>Monday</dt><dd>11:00 AM – 7:00 PM</dd></div>
+          <div data-day="Tue" data-open="660" data-close="1140"><dt>Tuesday</dt><dd>11:00 AM – 7:00 PM</dd></div>
+          <div data-day="Wed" data-open="540" data-close="1140"><dt>Wednesday</dt><dd>9:00 AM – 7:00 PM</dd></div>
+          <div data-day="Thu" data-open="540" data-close="1260"><dt>Thursday</dt><dd>9:00 AM – 9:00 PM</dd></div>
+          <div data-day="Fri" data-open="540" data-close="1260"><dt>Friday</dt><dd>9:00 AM – 9:00 PM</dd></div>
+          <div data-day="Sat" data-open="540" data-close="1080"><dt>Saturday</dt><dd>9:00 AM – 6:00 PM</dd></div>
+          <div data-day="Sun" data-open="540" data-close="900"><dt>Sunday</dt><dd>9:00 AM – 3:00 PM</dd></div>
+        </dl>
+      </details>
+    </section>
   <!-- Reviews Section -->
   <div class="reviews-section" id="reviewsSection">
     <h2 class="reviews-title">Reviews</h2>
     <div class="reviews-carousel">
       <button class="carousel-arrow prev-arrow" id="prevReviewBtn">&lt;</button>
-      <div class="reviews-container"></div>
+      <div class="reviews-container" role="region" aria-label="Customer reviews. Press Space to pause or resume, or use the arrow keys to browse."></div>
       <button class="carousel-arrow next-arrow" id="nextReviewBtn">&gt;</button>
     </div>
 
-    <!-- Review form -->
-    <div class="review-form-container">
-      <h3>Leave Your Review</h3>
-      <form id="reviewForm">
-        <div class="star-rating">
-          <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
-          <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
-          <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
-          <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
-          <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
-        </div>
-        <textarea id="reviewText" maxlength="278" placeholder="Share your experience..." required></textarea>
-        <p id="charCount">278 characters remaining</p>
-        <div class="form-row">
-          <input type="text" id="reviewName" placeholder="Your Name" required>
-          <button type="submit" id="submitReview">Submit Review</button>
-        </div>
-      </form>
+    <!-- Google review button -->
+    <div class="google-review-link">
+      <a id="submitReview" href="https://search.google.com/local/writereview?placeid=ChIJJ9l8ZqY8yUwR0ijcmpyuc4w" target="_blank" rel="noopener noreferrer">Leave a Google Review</a>
     </div>
   </div>
 
-  <!-- Sidebar -->
-  <div class="sidebar" id="sidebar">
-    <button class="closebtn" id="sidebarCloseBtn">&times;</button>
-    <ul>
-      <li><a href="https://www.google.com/maps/place/4746+Boul+St,+Jean,+Canada" target="_blank">Location</a></li>
-      <li><a href="#" id="hoursBtn">Opening Hours</a></li>
-      <li><a href="#" id="contactUsBtn">Contact Us!</a></li>
-      <li><a href="https://www.ubereats.com/ca/store/falafel-abou-hanna/AdguZuZBTcaktkpiyaH6tQ?diningMode=DELIVERY&sc=SEARCH_SUGGESTION" target="_blank">Uber Eats</a></li>
-    </ul>
-
-    <!-- Opening Hours -->
-    <div class="hours" id="hours">
-      <button class="closebtn" id="hoursCloseBtn">&times;</button>
-      <div class="hours-content">
-        <h3>Opening Hours</h3>
-        <ul>
-          <li><strong>Monday:</strong> 11:00 AM - 7:00 PM</li>
-          <li><strong>Tuesday:</strong> 11:00 AM - 7:00 PM</li>
-          <li><strong>Wednesday:</strong> 9:30 AM - 7:00 PM</li>
-          <li><strong>Thursday:</strong> 9:30 AM - 7:00 PM</li>
-          <li><strong>Friday:</strong> 9:30 AM - 7:00 PM</li>
-          <li><strong>Saturday:</strong> 9:30 AM - 6:00 PM</li>
-          <li><strong>Sunday:</strong> 9:30 AM - 3:00 PM</li>
-        </ul>
+    <div class="arrival" id="arrival">
+      <div class="distance-panel">
+        <button type="button" id="distanceButton" aria-describedby="distanceHint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+          <span aria-live="polite">How far to falafel?</span>
+        </button>
+        <small id="distanceHint" role="status"></small>
       </div>
+      <svg class="arrival-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="streetGrid" width="210" height="156" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+            <path d="M0 8H210M0 102H210M18 0V156M141 0V156M79 8V102M141 58H210" fill="none" stroke="#fff" stroke-width="5"/>
+          </pattern>
+          <g id="treeIcon">
+            <ellipse cy="3" rx="10" ry="9" fill="#335234" opacity=".13"/>
+            <circle r="9" fill="#87aa68"/><circle cx="-3" cy="-3" r="6" fill="#b1cb89"/>
+            <path d="M0 6V-4M0 2L-4 -2M0 0L4 -4" stroke="#60864e" fill="none" stroke-linecap="round" stroke-width="1.3"/>
+          </g>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#streetGrid)" opacity=".68"/>
+        <use href="#treeIcon" x="8%" y="77%"/><use href="#treeIcon" x="13%" y="84%"/>
+        <use href="#treeIcon" x="35%" y="15%"/><use href="#treeIcon" x="39%" y="20%"/>
+        <use href="#treeIcon" x="55%" y="84%"/>
+        <defs><path id="arrivalRoad" fill="none" stroke-linecap="round"/></defs>
+        <use href="#arrivalRoad" stroke="#fff" stroke-width="17"/>
+        <use href="#arrivalRoad" stroke="#71917a" stroke-width="3" stroke-dasharray="7 8"/>
+        <path id="arrivalTrail" fill="none" stroke="#24623c" stroke-width="3.5" stroke-dasharray="7 8" stroke-linecap="round"/>
+        <circle id="arrivalStart" r="5" fill="white" stroke="#24623c" stroke-width="3"/>
+        <g id="arrivalShop">
+          <svg class="shop-sign" x="-45" y="-87" width="90" height="38" viewBox="0 0 230 96" role="presentation">
+            <path d="M0 17H230V25H0ZM0 44H230V52H0ZM0 71H230V79H0Z" fill="#24273a"/>
+            <rect x="15" y="4" width="200" height="90" rx="2" fill="#131728"/>
+            <rect x="15" y="1" width="200" height="90" rx="2" fill="#262e48"/>
+            <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="700" direction="ltr">
+              <text x="115" y="52" font-size="52" textLength="164" lengthAdjust="spacingAndGlyphs" fill="#0e0b14" stroke="#0e0b14" stroke-width="3">Falafel</text>
+              <text x="115" y="48" font-size="52" textLength="164" lengthAdjust="spacingAndGlyphs" fill="#d83131" stroke="#fff3df" stroke-width="1.5">Falafel</text>
+              <text x="116" y="78" font-size="20" textLength="162" lengthAdjust="spacing" fill="#101624">ABOU HANNA</text>
+              <text x="115" y="76" font-size="20" textLength="162" lengthAdjust="spacing" fill="#b4e49f">ABOU HANNA</text>
+            </g>
+          </svg>
+          <ellipse cy="2" rx="40" ry="5" fill="#314e38" opacity=".16"/>
+          <rect x="-30" y="-40" width="60" height="41" rx="3" fill="#ffe3af" stroke="#473b29" stroke-width="2"/>
+          <rect x="-24" y="-27" width="27" height="19" rx="1" fill="#a8d6ce" stroke="#364637" stroke-width="2"/>
+          <path d="M-19 -12L-10 -22M-12 -12L-3 -22" stroke="white" opacity=".75" stroke-width="2"/>
+          <rect x="9" y="-27" width="15" height="27" fill="#29583c"/><rect x="12" y="-23" width="9" height="14" fill="#b8ded5"/>
+          <circle cx="12" cy="-5" r="1.4" fill="#ffe6a5"/>
+          <path d="M-29 -45H29L35 -32H-35Z" fill="#d74530" stroke="#832e21" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M-21 -44H-13L-15 -32H-25ZM-4 -44H4L5 -32H-5ZM13 -44H21L25 -32H15Z" fill="#fff8de"/>
+          <path d="M-35 -32H35" stroke="#983a2b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-25 -32H-15M-5 -32H5M15 -32H25" stroke="#fff8de" stroke-width="4"/>
+          <path d="M-35 0H35" stroke="#473b29" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g id="arrivalCar">
+          <rect x="-17" y="-10" width="35" height="23" rx="8" fill="#302a23" opacity=".19"/>
+          <path d="M-12 -10H-6M7 -10H12M-12 10H-6M7 10H12" stroke="#262e2d" stroke-width="4" stroke-linecap="round"/>
+          <rect x="-18" y="-10" width="36" height="20" rx="7" fill="#ed4934" stroke="#932a21" stroke-width="1.5"/>
+          <rect x="-12" y="-8" width="22" height="16" rx="5" fill="#253f46"/>
+          <path d="M5 -7L8 -5V5L5 7Z" fill="#b2d8d8"/>
+          <rect x="-8" y="-7" width="12" height="14" rx="3" fill="#ff6e4e"/>
+          <path d="M-5 -5H1" stroke="#ffbea2" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16 -6V-3M16 3V6" stroke="#fff2b1" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+      </svg>
     </div>
+    <section class="location-card" aria-label="Restaurant location">
+      <iframe class="location-map" title="Map of Falafel Abou Hanna" src="https://www.google.com/maps?q=Falafel+Abou+Hanna,+4746+Boulevard+Saint-Jean,+Pierrefonds,+QC+H9H+4B2&amp;z=16&amp;output=embed" loading="lazy" tabindex="-1" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <button class="location-trigger" id="locationTrigger" aria-haspopup="dialog" aria-controls="directionsDialog">
+        <span class="location-address"><strong>Get directions</strong><small>4746 Boul. Saint-Jean</small></span>
+        <span class="location-arrow" aria-hidden="true">&#8599;</span>
+      </button>
+    </section>
 
-    <!-- Contact Modal -->
-    <div id="contact" class="contact">
-      <div class="content">
-        <span class="close" id="contactCloseBtn">&times;</span>
-        <h2>Contact Us</h2>
-        <a href="tel:+15145600777">Call us at: +1 514-560-0777</a>
+    <div class="unwrap-track">
+    <div class="unwrap-stage">
+    <canvas class="wrapper-paper" aria-hidden="true"></canvas>
+    <button class="unwrap-roll" type="button" aria-controls="contactSheet" hidden>
+      <span class="pita">
+        <img hidden src="/images/background.jpeg" alt="">
+        <svg viewBox="0 0 1300 440" aria-hidden="true">
+          <defs>
+            <image id="wrapPhoto" href="/images/background.jpeg" width="2880" height="2304"/>
+            <clipPath id="wrapBody"><path d="M817 2137 L825 2093 789 2066 790 2055 801 2039 817 2054 817 1991 817 1970 820 1940 825 1900 862 1805 Q878 1756 915 1749 Q959 1733 981 1749 L1041 1785 1068 1794 1074 1804 1105 1817 1115 1880 1092 2010 1070 2176 929 2149 847 2134Z"/></clipPath>
+            <clipPath id="wrapPaper"><path d="M1077 1810 L1165 1829 1174 1781 1284 1821 Q1396 1859 1515 1940 L1567 1962 Q1621 1991 1679 2053 L1708 2064 1645 2131 1604 2170 1542 2196 1435 2240 1411 2239 1290 2204 1230 2204 1070 2176 1085 2070 1110 1999 1116 1882Z"/></clipPath>
+            <clipPath id="wrapTwist"><path d="M1634 2050 L1720 2052 1769 2029 1869 2055 1917 2050 1928 2089 1987 2106 Q2020 2121 2000 2227 L1975 2300 1777 2210 1662 2124 1623 2139Z"/></clipPath>
+            <clipPath id="pitaShape"><path d="M201 35 Q259 39 310 56 Q358 55 429 67 L537 88 Q616 107 702 121 L765 136 Q815 147 826 193 Q840 241 827 299 Q822 352 782 370 Q758 381 681 385 L471 410 Q348 423 205 424Z"/></clipPath>
+            <linearGradient id="photoFade" gradientUnits="userSpaceOnUse" x1="219" x2="336" y1="0" y2="0">
+              <stop stop-color="white"/><stop offset=".35" stop-color="#eee"/><stop offset=".78" stop-color="#555"/><stop offset="1"/>
+            </linearGradient>
+            <mask id="blendPita" maskUnits="userSpaceOnUse" x="0" y="-10" width="390" height="470">
+              <rect width="390" height="460" fill="url(#photoFade)"/>
+            </mask>
+            <path id="foldLine" d="M218 29 C255 46 282 76 326 104 Q352 121 373 131 C425 164 470 191 516 205 Q580 232 639 238 C714 243 793 221 851 195 M214 385 Q261 351 317 333 C383 310 432 284 498 269 Q569 251 646 246 C735 238 788 252 850 278" fill="none"/>
+            <clipPath id="innerPita"><path d="M218 29 C255 46 282 76 326 104 Q352 121 373 131 C425 164 470 191 516 205 Q580 232 639 238 C714 243 793 221 851 195 L850 278 C788 252 735 238 646 246 Q569 251 498 269 C432 284 383 310 317 333 Q261 351 214 385Z"/></clipPath>
+            <filter id="foldSoft"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="pitaSurface" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".16 .19" numOctaves="3" seed="18" result="grain"/>
+              <feColorMatrix in="grain" type="saturate" values="0"/>
+              <feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+              <feBlend in2="SourceGraphic" mode="multiply"/>
+            </filter>
+            <linearGradient id="pitaLight" x2="0" y2="1">
+              <stop stop-color="#8c643e" stop-opacity=".30"/><stop offset=".26" stop-color="#fff6dc" stop-opacity=".05"/>
+              <stop offset=".61" stop-color="#b68850" stop-opacity=".04"/><stop offset=".86" stop-color="#72411c" stop-opacity=".21"/><stop offset="1" stop-color="#50280f" stop-opacity=".50"/>
+            </linearGradient>
+            <linearGradient id="foldShade" x2="0" y2="1">
+              <stop stop-color="#39200c" stop-opacity=".08"/><stop offset=".42" stop-color="#5d422f" stop-opacity=".48"/>
+              <stop offset=".5" stop-color="#fff"/><stop offset=".8" stop-color="#ebe8e1"/><stop offset="1" stop-color="#8e837b" stop-opacity=".45"/>
+            </linearGradient>
+            <clipPath id="peelingEdge"><path id="paperCut"/></clipPath>
+          </defs>
+          <g transform="translate(650 220) rotate(-12) translate(-1400 -2040)">
+            <g class="twist"><use href="#wrapPhoto" clip-path="url(#wrapTwist)"/></g>
+          </g>
+          <g class="sandwich-core">
+            <g clip-path="url(#pitaShape)">
+              <g id="breadSeam" filter="url(#pitaSurface)">
+                <image href="/images/pita.webp" x="149" y="-28" width="750" height="505" preserveAspectRatio="none"/>
+                <g id="rollingFold"><g clip-path="url(#innerPita)">
+                  <image href="/images/pita-center.webp" x="-15" y="-20" width="933" height="432" preserveAspectRatio="none"/>
+                  <use href="#foldLine" fill="none" stroke="#53371d" stroke-width="13" opacity=".42" filter="url(#foldSoft)"/>
+                </g>
+                <use href="#foldLine" fill="none" stroke="#fff6df" stroke-width="2.8" opacity=".41"/></g>
+              </g>
+              <rect width="880" height="440" fill="url(#pitaLight)"/>
+            </g>
+            <g id="restingPita" mask="url(#blendPita)"><g transform="translate(650 220) rotate(-12) translate(-1400 -2040)">
+              <use href="#wrapPhoto" clip-path="url(#wrapBody)"/>
+            </g></g>
+          </g>
+          <g clip-path="url(#peelingEdge)">
+            <g transform="translate(650 220) rotate(-12) translate(-1400 -2040)">
+              <use href="#wrapPhoto" clip-path="url(#wrapPaper)"/>
+            </g>
+          </g>
+          <path id="foldRim" fill="url(#foldShade)"/>
+        </svg>
+      </span>
+      <span>Unwrap for contact info &#8595;</span>
+    </button>
+    <footer class="visit-footer" id="contactSheet">
+      <h2>Contact Us</h2>
+      <a href="tel:+15145600777">514-560-0777</a>
+      <address>4746 Boul. Saint-Jean, Pierrefonds, QC H9H 4B2</address>
+      <div class="visit-actions">
+        <a href="tel:+15145600777"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a17 17 0 0 1-7-7l2-2Z"/></svg>Call Us</a>
+        <button type="button" aria-haspopup="dialog" aria-controls="directionsDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></svg>Get Directions</button>
       </div>
+    </footer>
     </div>
+    </div>
+    </div>
+  </div>
+
+  <dialog class="food-photo-dialog" id="foodPhotoDialog" aria-labelledby="foodPhotoTitle">
+    <form method="dialog"><button class="food-photo-close" aria-label="Close photo">&times;</button></form>
+    <div class="food-photo-stage">
+      <img id="foodPhotoImage" alt="">
+      <button type="button" class="food-photo-previous" id="foodPhotoPrev" aria-label="Previous photo">&#8249;</button>
+      <button type="button" class="food-photo-next" id="foodPhotoNext" aria-label="Next photo">&#8250;</button>
+    </div>
+    <div class="food-photo-footer">
+      <h2 id="foodPhotoTitle"></h2>
+      <div class="food-share-actions">
+        <button type="button" id="foodCopyLink">Copy link</button>
+        <button type="button" id="foodShare">Share <span aria-hidden="true">&#8599;</span></button>
+      </div>
+      <input id="foodShareLink" type="url" readonly hidden aria-label="Copy photo link">
+      <p id="foodShareStatus" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog class="directions-dialog" id="directionsDialog" aria-labelledby="directionsTitle">
+    <form method="dialog"><button class="directions-close" aria-label="Close directions">&times;</button></form>
+    <h2 id="directionsTitle">Get directions</h2>
+    <p>4746 Boul. Saint-Jean, Pierrefonds</p>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Falafel+Abou+Hanna%2C+Pierrefonds&amp;destination_place_id=ChIJJ9l8ZqY8yUwR0ijcmpyuc4w" target="_blank" rel="noopener noreferrer">Google Maps <span aria-hidden="true">&#8599;</span></a>
+    <a href="https://maps.apple.com/?daddr=4746+Boulevard+Saint-Jean%2C+Pierrefonds%2C+QC+H9H+4B2" target="_blank" rel="noopener noreferrer">Apple Maps <span aria-hidden="true">&#8599;</span></a>
+    <a href="https://waze.com/ul?ll=45.488026%2C-73.850387&amp;navigate=yes&amp;utm_source=falafelabouhanna" target="_blank" rel="noopener noreferrer">Waze <span aria-hidden="true">&#8599;</span></a>
+  </dialog>
 
     <!-- Menu Page -->
     <div class="menu-page" id="menuPage">
@@ -297,9 +470,6 @@
                 </div>
       </div>
     </div>
-  </div>
 
-  <!-- Scripts -->
-  <script src="script.js" defer></script>
 </body>
 </html>

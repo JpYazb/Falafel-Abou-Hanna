@@ -1,4 +1,4 @@
-// server.js — serves public/, saves site reviews, and returns NEWEST 10 (Google + site)
+// Show the five most recently published reviews available across both sources.
 
 import express from "express";
 import cors from "cors";
@@ -16,6 +16,7 @@ const REVIEWS_FILE = process.env.REVIEWS_FILE || "/var/data/site-reviews.json";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const localPreview = process.env.FALAFEL_LOCAL_PREVIEW === "1";
 
 // ---- Security (CSP friendly for your inline styles) ----
 app.use(
@@ -32,6 +33,8 @@ app.use(
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         frameAncestors: ["'self'"],
+        frameSrc: ["https://www.google.com"],
+        ...(localPreview ? {upgradeInsecureRequests: null} : {}),
       },
     },
   })
@@ -70,52 +73,99 @@ function writeSiteReviewsSafe(list) {
   }
 }
 
+/** Exclude invalid star ratings and the identified promotional spam.
+ * This leaves genuine one- through five-star customer reviews intact.
+ * Stored history is retained; nothing is deleted from the Render disk.
+ */
+function isDisplayableSiteReview(review) {
+  if (!review || typeof review.text !== "string" || !review.text.trim()) return false;
+  const rating = Number(review.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return false;
+
+  const text = review.text.toLowerCase();
+  const name = String(review.author_name || "").trim().toLowerCase();
+  const melottoPromotion =
+    (name === "hannah melotto" || text.includes("melotto group")) &&
+    (text.includes("redesign and refresh") || text.includes("freelance writer") ||
+      text.includes("melotto group"));
+  const retailPromotion = text.includes("decentgears.com");
+  return !melottoPromotion && !retailPromotion;
+}
 /* -------------------- Reviews API -------------------- */
 
-/**
- * POST /reviews/site
- * Saves a review submitted from your site into site-reviews.json (unchanged behavior).
- */
-app.post("/reviews/site", (req, res) => {
-  try {
-    const { author_name, text, rating } = req.body || {};
-    const review = {
-      source: "site",
-      author_name: (author_name || "Customer").toString().trim(),
-      text: (text || "").toString().trim(),
-      rating: Number(rating) || 0,
-      time: Math.floor(Date.now() / 1000), // seconds
-    };
-
-    if (!review.author_name || !review.text) {
-      return res.status(400).json({ error: "name_and_text_required" });
-    }
-    if (review.rating < 0) review.rating = 0;
-    if (review.rating > 5) review.rating = 5;
-
-    const arr = readSiteReviewsSafe();
-    arr.unshift(review); // newest first
-    if (!writeSiteReviewsSafe(arr)) {
-      return res.status(500).json({ error: "Failed to save review" });
-    }
-    return res.status(201).json({ ok: true });
-  } catch (e) {
-    console.error("[/reviews/site] write error:", e);
-    return res.status(500).json({ error: "Failed to save review" });
-  }
+/** The public review form is retired. Reject submissions from old clients too. */
+app.post("/reviews/site", (_req, res) => {
+  return res.status(410).json({ error: "Please leave your review on Google." });
 });
 
-/**
- * GET /reviews
- * Returns the newest 10 combined reviews:
- *  - Up to 5 newest Google reviews (Places v1 returns at most 5)
- *  - Your site reviews from site-reviews.json
- * Sorted by time (newest first), with Cache-Control: no-store.
- */
+/** Redirect to the existing Google Places listing's review form. */
+app.get("/leave-review", (_req, res) => {
+  const placeId = process.env.GOOGLE_PLACE_ID;
+  const googleReviewUrl = process.env.GOOGLE_REVIEW_URL;
+  if (googleReviewUrl) {
+    try {
+      const url = new URL(googleReviewUrl);
+      if (url.protocol === "https:" &&
+          (url.hostname === "g.page" || url.hostname === "google.com" ||
+           url.hostname.endsWith(".google.com") || url.hostname === "maps.app.goo.gl")) {
+        return res.redirect(url.href);
+      }
+    } catch {}
+  }
+  if (placeId) {
+    return res.redirect("https://search.google.com/local/writereview?placeid=" + encodeURIComponent(placeId));
+  }
+  return res.redirect("https://www.google.com/maps/search/?api=1&query=Falafel+Abou+Hanna+4746+Boulevard+Saint-Jean");
+});
+
+const CAROUSEL_LIMIT = 5;
+function carouselReviews(items) {
+  const google = [], local = [];
+  for (const item of items) {
+    if (item?.source === "google") {
+      const rating = Number(item.rating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) continue;
+      const text = typeof item.text === "string" ? item.text.trim() : "";
+      if (text && !isDisplayableSiteReview(item)) continue;
+      google.push({...item, rating, text});
+    } else if (isDisplayableSiteReview(item)) {
+      local.push(item);
+    }
+  }
+  const timestamp = ({time}) => {
+    const n = Number(time);
+    if (Number.isFinite(n)) return n > 1e12 ? n : n * 1000;
+    return Date.parse(time) || 0;
+  };
+  return [...google, ...local]
+    .sort((a,b) => timestamp(b) - timestamp(a))
+    .slice(0,CAROUSEL_LIMIT);
+}
+
+// Only the legacy endpoint accepts newest-first selection. Avoid repeated
+// denied requests on projects restricted to Places (New).
+let legacyDenied = false;
+async function newestGoogleReviews(placeId, key) {
+  if (legacyDenied) return null;
+  const url = new URL("https://maps.googleapis.com/maps/api/place/details/json");
+  url.search = new URLSearchParams({place_id:placeId, fields:"reviews", reviews_sort:"newest", key});
+  const response = await fetch(url, {signal:AbortSignal.timeout(4500),redirect:"error"});
+  if (response.status === 403) legacyDenied = true;
+  if (!response.ok) return null;
+  const data = await response.json();
+  if (data.status === "REQUEST_DENIED") legacyDenied = true;
+  if (data.status !== "OK" || !Array.isArray(data.result?.reviews)) return null;
+  return data.result.reviews.map(r=>({
+    source:"google", author_name:r.author_name || "Google User",
+    text:r.text || "", rating:r.rating, time:r.time
+  }));
+}
+
 app.get("/reviews", async (req, res) => {
   try {
+    res.set("Cache-Control","no-store");
     // 1) Load site reviews and normalize time to epoch seconds
-    const siteRaw = readSiteReviewsSafe();
+    const siteRaw = readSiteReviewsSafe().filter(isDisplayableSiteReview);
     const siteReviews = siteRaw.map((r) => {
       let t = r.time;
       if (typeof t === "string") {
@@ -135,12 +185,34 @@ app.get("/reviews", async (req, res) => {
       };
     });
 
-    // 2) Fetch newest Google reviews (Places API v1)
+    // 2) Request chronological selection where available.
     const PLACE_ID = process.env.GOOGLE_PLACE_ID;
     const API_KEY = process.env.GOOGLE_API_KEY;
 
+    // Preview uses the restaurant's public feed when local Places settings are absent.
+    if (localPreview && !(PLACE_ID && API_KEY)) {
+      try {
+        const feed = await fetch("https://falafelabouhanna.com/reviews", {
+          signal: AbortSignal.timeout(7000)
+        });
+        if (!feed.ok) throw new Error("HTTP " + feed.status);
+        const data = await feed.json();
+        if (!Array.isArray(data)) throw new Error("Unexpected review format");
+        const reviews = carouselReviews(data);
+        if (reviews.length) return res.set("Cache-Control","no-store").json(reviews);
+      } catch {
+        console.warn("Public reviews unavailable. Using local reviews.");
+      }
+    }
+
     let googleReviews = [];
     if (PLACE_ID && API_KEY) {
+      try {
+        const latest = await newestGoogleReviews(PLACE_ID, API_KEY);
+        if (latest?.length) return res.json(carouselReviews([...latest, ...siteReviews]));
+      } catch {
+        console.warn("Newest-first feed unavailable. Trying Places (New).");
+      }
       const url = `https://places.googleapis.com/v1/places/${encodeURIComponent(
         PLACE_ID
       )}?fields=reviews&key=${encodeURIComponent(API_KEY)}`;
@@ -159,7 +231,7 @@ app.get("/reviews", async (req, res) => {
             return {
               source: "google",
               author_name: rv.authorAttribution?.displayName || "Google User",
-              text: rv.text?.text || "",
+              text: rv.text?.text || rv.originalText?.text || "",
               rating: Number(rv.rating || 0),
               time: t,
             };
@@ -170,14 +242,7 @@ app.get("/reviews", async (req, res) => {
       }
     }
 
-    // 3) Merge, sort newest overall, cap to 10, and disable caching
-    const merged = [...googleReviews, ...siteReviews]
-      .filter((r) => r && Number.isFinite(r.time))
-      .sort((a, b) => (b.time || 0) - (a.time || 0))
-      .slice(0, 10);
-
-    res.set("Cache-Control", "no-store");
-    return res.json(merged);
+    return res.json(carouselReviews([...googleReviews, ...siteReviews]));
   } catch (e) {
     console.error("[/reviews] error:", e);
     return res.status(500).json({ error: "Failed to load reviews" });
@@ -194,7 +259,10 @@ app.get("*", (req, res, next) => {
 app.use((req, res) => res.status(404).send("Not found: " + req.path));
 
 /* -------------------- Start -------------------- */
-app.listen(PORT, () => {
+if (localPreview) {
+  const { startPreview } = await import("./preview.mjs");
+  startPreview(app);
+} else app.listen(PORT, () => {
   console.log(`✅ Secure server running at http://localhost:${PORT}`);
   console.log(`[reviews] Using file: ${REVIEWS_FILE}`);
 });
